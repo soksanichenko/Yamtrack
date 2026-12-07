@@ -30,6 +30,9 @@ env:
   UPSTREAM_BRANCH: dev
   SYNC_BRANCH: sync/upstream
   GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+  # In a fork gh would otherwise target the parent repository, where the token has
+  # no access (createPullRequest: Resource not accessible by personal access token).
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   sync:
