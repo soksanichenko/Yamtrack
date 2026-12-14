@@ -82,6 +82,31 @@ class CreateMedia(TestCase):
             1,
         )
 
+    def test_media_save_second_entry_for_one_movie(self):
+        """A second post for a movie adds an entry, it does not overwrite the first."""
+        Item.objects.create(
+            media_id="8888",
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Rewatched Movie",
+            image="http://example.com/image.jpg",
+        )
+        payload = {
+            "media_id": "8888",
+            "source": Sources.MANUAL.value,
+            "media_type": MediaTypes.MOVIE.value,
+            "status": Status.PLANNING.value,
+            "progress": 0,
+            "repeats": 0,
+        }
+        self.client.post(reverse("media_save"), payload)
+        self.client.post(reverse("media_save"), payload)
+
+        self.assertEqual(
+            Movie.objects.filter(item__media_id="8888", user=self.user).count(),
+            2,
+        )
+
     @override_settings(MEDIA_ROOT=("create_media"))
     def test_create_tv(self):
         """Test the creation of a TV object through views."""
@@ -105,6 +130,31 @@ class CreateMedia(TestCase):
             TV.objects.filter(item__media_id="5895", user=self.user).exists(),
             True,
         )
+
+    def test_create_tv_already_tracked(self):
+        """Tracking a TV show twice should show an error instead of failing."""
+        item = Item.objects.create(
+            media_id="1",
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.TV.value,
+            title="Show",
+            image="http://example.com/image.jpg",
+        )
+        TV.objects.create(item=item, user=self.user, status=Status.PLANNING.value)
+
+        response = self.client.post(
+            reverse("media_save"),
+            {
+                "media_id": "1",
+                "source": Sources.MANUAL.value,
+                "media_type": MediaTypes.TV.value,
+                "status": Status.IN_PROGRESS.value,
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, "Show is already tracked.")
+        self.assertEqual(TV.objects.filter(user=self.user).count(), 1)
 
     def test_create_season(self):
         """Test the creation of a Season through views."""
