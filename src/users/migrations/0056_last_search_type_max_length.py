@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("app", "0062_anime_series"),
         ("auth", "0012_alter_user_first_name_max_length"),
