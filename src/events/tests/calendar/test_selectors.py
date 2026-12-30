@@ -14,10 +14,14 @@ from events.calendar.selectors import (
 from events.models import Event
 from events.tests.calendar.utils import CalendarFixturesMixin
 
+# The anime series lookup asks the provider for related anime on every save.
+NO_RELATED_ANIME = MagicMock(return_value={"related": {"related_anime": []}})
+
 
 class CalendarSelectorTests(CalendarFixturesMixin, TestCase):
     """Test calendar item selection rules."""
 
+    @patch("app.models.providers.services.get_media_metadata", new=NO_RELATED_ANIME)
     @patch("events.calendar.selectors.tmdb.movie_changes")
     @patch("events.calendar.selectors.tmdb.tv_changes")
     def test_get_items_to_process(self, mock_tv_changes, mock_movie_changes):
