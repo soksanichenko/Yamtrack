@@ -8,7 +8,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("app", "0061_episode_item_not_null"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

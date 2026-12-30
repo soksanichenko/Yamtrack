@@ -1,6 +1,6 @@
 [project]
 name = "yamtrack"
-version = "0.26.3"
+version = "0.27.0"
 description = "A self hosted media tracker."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -16,14 +16,14 @@ dependencies = [
   "celery~=5.6.3",
   "croniter~=6.2.4",
   "defusedxml~=0.7.1",
-  "django~=5.2.16",
+  "django~=6.0.11",
   "django-allauth[socialaccount]~=65.20.1",
   "django-celery-beat~=2.9.0",
   "django-celery-results~=2.6.0",
   "django-debug-toolbar~=6.3.0",
   "django-health-check[celery,redis]~=4.4.4",
   "django-model-utils~=5.0.0",
-  "django-redis~=6.0.0",
+  "django-redis~=7.0.0",
   "django-select2~=8.4.8",
   "django-simple-history~=3.13.0",
   "django-widget-tweaks~=1.5.1",
@@ -33,8 +33,9 @@ dependencies = [
   "icalendar~=7.2.2",
   "pillow~=13.0.0",
   "psycopg[binary,pool]~=3.3.4",
+  "pyrate-limiter~=4.6.0",
   "python-decouple~=3.8",
-  "redis[hiredis]~=7.4.0",
+  "redis[hiredis]~=8.1.0",
   "requests~=2.34.2",
   "requests-ratelimiter~=0.10.0",
   "supervisor~=4.3.0",
@@ -62,7 +63,7 @@ dev = [
   {include-group = "test"},
 ]
 docs = [
-  "zensical==0.0.53",
+  "zensical==0.1.5",
   "mike @ git+https://github.com/squidfunk/mike.git",
 ]
 
@@ -71,12 +72,14 @@ package = false
 
 [tool.ruff]
 target-version = "py312"
-extend-exclude = ["migrations"]
-force-exclude = true
 
 [tool.ruff.lint]
 select = ["ALL"]
-ignore = ["ANN", "PT", "PD", "D100", "D104", "RUF012", "SLF001", "COM812", "CPY001", "TD002", "TD003", "TD004"]
+ignore = ["ANN", "PT", "PD", "D100", "D104", "RUF012", "SLF001", "COM812", "CPY001", "TD002", "TD003", "TD004", "ICN001"]
+
+[tool.ruff.lint.per-file-ignores]
+# makemigrations doesn't write a docstring for the class
+"**/migrations/*.py" = ["D101"]
 
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 88

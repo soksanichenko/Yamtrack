@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("users", "0057_animeseries_user_fields"),
         ("users", "0059_update_italian_language_code"),

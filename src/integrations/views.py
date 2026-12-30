@@ -515,6 +515,31 @@ def import_goodreads(request):
     return redirect("import_data")
 
 
+@require_POST
+def import_netflix(request):
+    """View for importing the Netflix watch history CSV."""
+    file = request.FILES.get("netflix_csv")
+
+    if not file:
+        messages.error(request, _("Netflix watch history CSV file is required."))
+        return redirect("import_data")
+
+    mode = request.POST["mode"]
+    tasks.import_netflix.delay(
+        file=request.FILES["netflix_csv"],
+        user_id=request.user.id,
+        mode=mode,
+    )
+    messages.info(
+        request,
+        _(
+            "The task to import media from the Netflix watch history CSV"
+            " has been queued."
+        ),
+    )
+    return redirect("import_data")
+
+
 @require_GET
 def export_csv(request):
     """View for exporting all media data to a CSV file."""
@@ -549,7 +574,12 @@ def jellyfin_webhook(request, token):
         logger.warning("Missing payload in Jellyfin webhook request")
         return HttpResponse("Missing payload", status=400)
 
-    payload = json.loads(data)
+    try:
+        payload = json.loads(data, strict=False)
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in Jellyfin webhook request: %s", exc)
+        return HttpResponse("Invalid JSON payload", status=400)
+
     processor = jellyfin.JellyfinWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)
@@ -582,7 +612,12 @@ def plex_webhook(request, token):
         logger.warning("Missing payload in Plex webhook request")
         return HttpResponse(_("Missing payload"), status=400)
 
-    payload = json.loads(data)
+    try:
+        payload = json.loads(data, strict=False)
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in Plex webhook request: %s", exc)
+        return HttpResponse("Invalid JSON payload", status=400)
+
     processor = plex.PlexWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)
@@ -613,7 +648,12 @@ def emby_webhook(request, token):
         logger.warning("Missing payload in Emby webhook request")
         return HttpResponse(_("Missing payload"), status=400)
 
-    payload = json.loads(data)
+    try:
+        payload = json.loads(data, strict=False)
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in Emby webhook request: %s", exc)
+        return HttpResponse("Invalid JSON payload", status=400)
+
     processor = emby.EmbyWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)

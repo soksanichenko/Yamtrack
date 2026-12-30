@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("app", "0065_anime_series_link_total_episodes"),
         ("app", "0066_add_anilist_source"),

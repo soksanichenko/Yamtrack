@@ -278,7 +278,7 @@ CACHES = {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": REDIS_URL,
         "TIMEOUT": CACHE_TIMEOUT,
-        "VERSION": 20,
+        "VERSION": 21,
         "KEY_PREFIX": KEY_PREFIX,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
@@ -347,6 +347,7 @@ LANGUAGE_CODE = "en"
 
 LANGUAGES = [
     ("en", "English"),
+    ("de-de", "Deutsch"),
     ("it-it", "Italiano"),
 ]
 
@@ -370,11 +371,6 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 if BASE_URL:
     STATIC_URL = f"{BASE_URL}/static/"
-
-# Default primary key field type
-# https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Auth settings
 
@@ -411,7 +407,7 @@ SPECTACULAR_LOCAL_SERVER = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Yamtrack API",
     "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
-    "VERSION": "0.1.2",
+    "VERSION": "0.1.6",
     "LICENSE": {
         "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
         "url": "https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE",
@@ -435,12 +431,16 @@ SPECTACULAR_SETTINGS = {
         "SourceCompleteEnum": "api.helpers.SOURCES_COMPLETE_VALID_LIST",
         "MediaTypeEnum": "api.helpers.MEDIA_TYPE_VALID_LIST",
         "MediaTypeCompleteEnum": "api.helpers.MEDIA_TYPE_COMPLETE_VALID_LIST",
+        "PreferenceLayoutEnum": "users.models.LayoutChoices",
+        "PreferenceSortEnum": "users.models.MediaSortChoices",
     },
 }
 
 TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 
-IMG_NONE = "https://www.themoviedb.org/assets/2/v4/glyphicons/basic/glyphicons-basic-38-picture-grey-c2ebdbb057f2a7614185931650f8cee23fa137b93812ccb132b9df511df1cfac.svg"
+# Placeholder for items without artwork. It is served from Yamtrack's own
+# static files so it does not depend on an external host.
+IMG_NONE = f"{BASE_URL or ''}/static/img/none.svg"
 
 REQUEST_TIMEOUT = 120  # seconds
 PER_PAGE = 24
@@ -651,6 +651,12 @@ DAILY_DIGEST_HOUR = config(
     "DAILY_DIGEST_HOUR",
     default=8,
     cast=int,
+)
+# Hosts of private networks that notifications can be sent to
+NOTIFICATION_ALLOWED_HOSTS = config(
+    "NOTIFICATION_ALLOWED_HOSTS",
+    default="",
+    cast=Csv(),
 )
 USER_MESSAGE_RETENTION_DAYS = config(
     "USER_MESSAGE_RETENTION_DAYS",
