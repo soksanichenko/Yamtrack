@@ -1,4 +1,5 @@
 import datetime
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -14,6 +15,16 @@ from app.models import (
     Season,
     Sources,
     Status,
+)
+
+# Saving an anime asks the provider for its title and image and, to resolve the
+# series, for its related anime.
+ANIME_METADATA = MagicMock(
+    return_value={
+        "title": "No Dupe Anime",
+        "image": "http://example.com/image.jpg",
+        "related": {"related_anime": []},
+    },
 )
 
 
@@ -56,6 +67,7 @@ class CreateMedia(TestCase):
             True,
         )
 
+    @patch("app.models.providers.services.get_media_metadata", new=ANIME_METADATA)
     @override_settings(MEDIA_ROOT=("create_media"))
     def test_media_save_anime_no_duplicate_on_repeated_post(self):
         """Posting media_save twice for one anime must not duplicate the row."""
